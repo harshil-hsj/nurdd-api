@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from jose import jwt, JWTError
+from jose import jwt, JWTError, ExpiredSignatureError
 import os
 
 class TokenExpired(Exception):
@@ -10,12 +10,21 @@ class TokenInvalid(Exception):
 
 def verify_token(token: str) -> dict:
     try:
-        payload = jwt.decode(token, os.getenv("JWT_SECRET"), algorithms=[os.getenv("JWT_ALGORITHM")])
-        exp_time = datetime.utcfromtimestamp(payload.get("exp"))
-        #email check
-        if datetime.utcnow() > exp_time:
-            raise TokenExpired("Token has expired")
+        print(token)
+        print(int(datetime.utcnow().timestamp()))
+        print("SECRET:", os.getenv("JWT_SECRET"))
+        print("ALGO:", os.getenv("JWT_ALGORITHM"))
+        payload = jwt.decode(
+            token,
+            os.getenv("JWT_SECRET"),
+            algorithms=[os.getenv("JWT_ALGORITHM")]
+        )
+        print(payload)
         return payload
+
+    except ExpiredSignatureError:
+        raise TokenExpired("Token expired")
+
     except JWTError:
-        return TokenInvalid("Invalid token")
+        raise TokenInvalid("Invalid token")
 

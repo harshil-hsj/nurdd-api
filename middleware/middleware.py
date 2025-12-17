@@ -1,5 +1,7 @@
 from fastapi import Request, HTTPException
+from fastapi.responses import JSONResponse
 from .helper import verify_token, TokenExpired, TokenInvalid
+
 
 async def auth_middleware(request: Request, call_next):
     # Allow login endpoint
@@ -14,13 +16,14 @@ async def auth_middleware(request: Request, call_next):
 
     try:
         token = auth.split(" ")[1]
+        
         payload = verify_token(token)
         #track user activity
     except TokenExpired:
-        return HTTPException(status_code=401, detail="Token has expired")
+        return JSONResponse(content={"details":"Session Expired"}, status_code=401)
     except TokenInvalid:
-        return HTTPException(status_code=401, detail="Invalid token")
+        return JSONResponse(content={"details":"Invalid Token"}, status_code=401)
     except Exception:
-        return HTTPException(status_code=501, detail="Internal Server Error")
+        return JSONResponse(content={"details":"Invalid Token"}, status_code=401)
     
     return await call_next(request)
