@@ -10,16 +10,11 @@ class TokenInvalid(Exception):
 
 def verify_token(token: str) -> dict:
     try:
-        print(token)
-        print(int(datetime.utcnow().timestamp()))
-        print("SECRET:", os.getenv("JWT_SECRET"))
-        print("ALGO:", os.getenv("JWT_ALGORITHM"))
         payload = jwt.decode(
             token,
             os.getenv("JWT_SECRET"),
             algorithms=[os.getenv("JWT_ALGORITHM")]
         )
-        print(payload)
         return payload
 
     except ExpiredSignatureError:
