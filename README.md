@@ -3,6 +3,7 @@ REST API's build using FastApi
 ## Run
 pip install -r requirements.txt
 uvicorn main:app --reload
+Deployed Using render
 
 ## Auth
 POST /auth/login  -> this checks user credentials and generates an access token with expiry time.
